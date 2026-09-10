@@ -1,0 +1,17 @@
+!.gitignore
+.DS_Store
+.claude/settings.local.json
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.pid
+.pytest_cache/
+.coverage
+htmlcov/
+.atv_config.json
+.atv_credentials.json
+templates/*.backup
+xhs-images/
+xhs_*.png

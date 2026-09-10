@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple TV 控制器</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png?v=3">
+    <link rel="shortcut icon" href="/static/favicon-32.png?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3">
+    <link rel="icon" type="image/svg+xml" href="/static/logo.svg?v=3">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部栏 -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="brand">
+                    <img class="brand-logo" src="/static/logo.svg" alt="Apple TV Controller Logo">
+                    <div class="brand-text">
+                        <h1>Apple TV 控制器</h1>
+                        <p>Control Center</p>
+                    </div>
+                </div>
+                <div class="device-label">
+                    <span id="device-name">未设置</span>
+                    <button class="btn-sm btn-scan" onclick="scanDevices()">扫描</button>
+                </div>
+            </div>
+            <div class="top-bar-right">
+                <button class="btn-sm btn-theme" id="btn-theme" onclick="toggleTheme()">浅色</button>
+                <div class="status" id="status">
+                    <span class="dot" id="status-dot"></span>
+                    <span id="status-text">未连接</span>
+                </div>
+                <button class="btn-sm btn-connect" id="btn-connect" onclick="connect()">连接</button>
+                <button class="btn-sm btn-disconnect" id="btn-disconnect" onclick="disconnect()" style="display: none;">断开</button>
+                <button class="btn-sm btn-keyboard" id="btn-keyboard" onclick="toggleKeyboardPanel()" style="display: none;" title="键盘输入">⌨</button>
+            </div>
+        </div>
+
+        <!-- 设备列表 -->
+        <div id="device-list" class="device-list" style="display: none;"></div>
+
+        <!-- 主体两栏 -->
+        <div class="main-controls">
+            <!-- 左栏：播放 + 音量 -->
+            <div class="panel panel-left">
+                <div class="panel-title">播放</div>
+                <div class="playback-group">
+                    <div class="control-row">
+                        <button class="control-btn" onclick="sendCommand('previous')">⏮</button>
+                        <button class="control-btn control-btn-main" onclick="sendCommand('play_pause')">⏯</button>
+                        <button class="control-btn" onclick="sendCommand('next')">⏭</button>
+                    </div>
+                    <div class="control-row">
+                        <button class="control-btn" onclick="sendCommand('skip_backward')">⏪</button>
+                        <button class="control-btn" onclick="sendCommand('stop')">⏹</button>
+                        <button class="control-btn" onclick="sendCommand('skip_forward')">⏩</button>
+                    </div>
+                </div>
+
+                <div class="panel-divider" style="margin: 10px 0;"></div>
+
+                <div class="panel-title">音量</div>
+                <div class="volume-group">
+                    <div class="control-row">
+                        <button class="control-btn" onclick="sendCommand('volume_up')">+</button>
+                        <button class="control-btn" onclick="sendCommand('mute')">静音</button>
+                        <button class="control-btn" onclick="sendCommand('volume_down')">-</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右栏：导航 -->
+            <div class="panel panel-right">
+                <div class="panel-title">导航</div>
+                <div class="nav-section">
+                    <div class="d-pad-row">
+                        <button class="d-btn" id="key-up" onclick="sendCommand('up')">▲</button>
+                    </div>
+                    <div class="d-pad-row">
+                        <button class="d-btn" id="key-left" onclick="sendCommand('left')">◀</button>
+                        <button class="d-btn d-btn-select" id="key-select" onclick="sendCommand('select')">OK</button>
+                        <button class="d-btn" id="key-right" onclick="sendCommand('right')">▶</button>
+                    </div>
+                    <div class="d-pad-row">
+                        <button class="d-btn" id="key-down" onclick="sendCommand('down')">▼</button>
+                    </div>
+                </div>
+                <div class="nav-actions">
+                    <button class="nav-action-btn" id="key-menu" onclick="sendCommand('menu')">菜单</button>
+                    <button class="nav-action-btn" id="key-home" onclick="sendCommand('home')">主屏</button>
+                    <button class="nav-action-btn" id="key-home-hold" onclick="sendCommand('home_hold')" title="长按主屏">长按主屏</button>
+                    <button class="nav-action-btn" id="key-control-center" onclick="sendCommand('control_center')" title="控制中心">控制中心</button>
+                    <button class="nav-action-btn" id="key-game" onclick="sendCommand('toggle_game_mode')" title="游戏模式 (G)">🎮</button>
+                    <button class="nav-action-btn" id="key-back" onclick="sendCommand('back')">返回</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷键说明 -->
+        <div class="shortcuts-bar" id="shortcuts-bar">
+            <span><kbd>↑↓←→</kbd> 导航</span>
+            <span><kbd>Enter</kbd> 确认</span>
+            <span><kbd>Esc</kbd> 返回</span>
+            <span><kbd>Space</kbd> 播放/暂停</span>
+            <span><kbd>M</kbd> 菜单</span>
+            <span><kbd>H</kbd> 主屏</span>
+            <span><kbd>Ctrl+H</kbd> 控制中心</span>
+            <span><kbd>G</kbd> 游戏模式</span>
+        </div>
+
+        <!-- 触控板面板 - 在文档流中，跟随上面的面板 -->
+        <div class="panel panel-touchpad" id="panel-touchpad">
+            <div class="touchpad-header">
+                <span class="touchpad-drag-handle">触控板</span>
+                <button class="touchpad-mode-btn" id="btn-racing-mode" onclick="toggleRacingMode()">赛车模式</button>
+            </div>
+            <div class="touchpad-area" id="touchpad">
+                <div class="touchpad-cursor" id="touchpad-cursor"></div>
+                <div class="touchpad-hint">点击锁定鼠标</div>
+            </div>
+            <div class="touchpad-resize-bar" id="touchpad-resize-bar"></div>
+        </div>
+
+        <!-- 键盘输入面板 -->
+        <div class="keyboard-panel" id="keyboard-panel" style="display: none;">
+            <div class="keyboard-header">
+                <span class="keyboard-icon">⌨</span>
+                <span>Apple TV 键盘输入</span>
+                <button class="btn-sm btn-keyboard-close" onclick="hideKeyboardPanel()">✕</button>
+            </div>
+            <div class="keyboard-input-row">
+                <input type="text" id="keyboard-input" class="keyboard-input" placeholder="输入文本后按回车发送..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                <button class="btn-sm btn-keyboard-send" onclick="keyboardSend()">发送</button>
+                <button class="btn-sm btn-keyboard-clear" onclick="keyboardClear()">清除</button>
+            </div>
+        </div>
+
+        <!-- 底部播放信息 -->
+        <div class="playing-bar" id="playing-section" style="display: none;">
+            <div>
+                <p id="playing-app" class="playing-app"></p>
+                <p id="playing-title" class="playing-title"></p>
+                <p id="playing-artist" class="playing-artist"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        const THEME_KEY = 'atv_theme';
+        const THEMES = ['dark', 'light', 'apple'];
+        const THEME_LABEL = {
+            dark: '深色',
+            light: '浅色',
+            apple: '苹果',
+        };
+        let isConnected = false;
+        let currentDevice = null;
+
+        // ========== 赛车模式（全局作用域） ==========
+        let racingMode = false;
+        let racingTouchActive = false;
+
+        function toggleRacingMode() {
+            racingMode = !racingMode;
+            const btn = document.getElementById('btn-racing-mode');
+            const panel = document.getElementById('panel-touchpad');
+            if (racingMode) {
+                btn.classList.add('active');
+                panel.classList.add('racing-mode');
+            } else {
+                btn.classList.remove('active');
+                panel.classList.remove('racing-mode');
+                if (racingTouchActive) {
+                    sendTouch(500, 500, 'release');
+                    racingTouchActive = false;
+                }
+            }
+        }
+
+        async function sendTouch(x, y, action) {
+            if (!isConnected) return;
+            try {
+                await fetch(`${API_BASE}/control/touch`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ x, y, action })
+                });
+            } catch (e) {
+                console.error('触控事件失败:', e);
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function initTheme() {
+            let theme = 'dark';
+            try {
+                const savedTheme = localStorage.getItem(THEME_KEY);
+                if (THEMES.includes(savedTheme)) {
+                    theme = savedTheme;
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                    theme = 'light';
+                }
+            } catch (e) {
+                console.error('读取主题失败:', e);
+            }
+            applyTheme(theme);
+        }
+
+        function applyTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            updateThemeButton(theme);
+        }
+
+        function updateThemeButton(theme) {
+            const btn = document.getElementById('btn-theme');
+            if (!btn) return;
+            const next = getNextTheme(theme);
+            btn.textContent = THEME_LABEL[next];
+            btn.title = `切换到${THEME_LABEL[next]}主题`;
+        }
+
+        function getNextTheme(theme) {
+            const idx = THEMES.indexOf(theme);
+            if (idx === -1) return THEMES[0];
+            return THEMES[(idx + 1) % THEMES.length];
+        }
+
+        function toggleTheme() {
+            const current = document.body.getAttribute('data-theme') || 'dark';
+            const next = getNextTheme(current);
+            applyTheme(next);
+            try {
+                localStorage.setItem(THEME_KEY, next);
+            } catch (e) {
+                console.error('保存主题失败:', e);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadCurrentDevice();
+            checkStatus();
+        });
+
+        async function loadCurrentDevice() {
+            try {
+                const res = await fetch(`${API_BASE}/devices/current`);
+                const data = await res.json();
+                if (data.device && data.device.name) {
+                    currentDevice = data.device;
+                    document.getElementById('device-name').textContent = data.device.name;
+                }
+            } catch (e) {
+                console.error('加载设备失败:', e);
+            }
+        }
+
+        async function checkStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/status`);
+                const data = await res.json();
+                updateStatus(data.connected);
+                if (data.connected) loadPlayingInfo();
+            } catch (e) {
+                console.error('检查状态失败:', e);
+            }
+        }
+
+        function updateStatus(connected) {
+            isConnected = connected;
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const btnConnect = document.getElementById('btn-connect');
+            const btnDisconnect = document.getElementById('btn-disconnect');
+
+            if (connected) {
+                dot.className = 'dot dot-green';
+                text.textContent = '已连接';
+                btnConnect.style.display = 'none';
+                btnDisconnect.style.display = 'inline-block';
+                document.getElementById('btn-keyboard').style.display = 'inline-block';
+                startKeyboardPolling();
+            } else {
+                dot.className = 'dot dot-red';
+                text.textContent = '未连接';
+                btnConnect.style.display = 'inline-block';
+                btnDisconnect.style.display = 'none';
+                document.getElementById('btn-keyboard').style.display = 'none';
+                stopKeyboardPolling();
+            }
+        }
+
+        async function scanDevices() {
+            const list = document.getElementById('device-list');
+            list.innerHTML = '<p style="padding:8px;color:rgba(255,255,255,0.5)">扫描中...</p>';
+            list.style.display = 'block';
+
+            try {
+                const res = await fetch(`${API_BASE}/devices/scan`, { method: 'POST' });
+                const data = await res.json();
+                if (data.devices && data.devices.length > 0) {
+                    list.innerHTML = '';
+                    data.devices.forEach(d => {
+                        const item = document.createElement('div');
+                        item.className = 'device-item';
+                        item.innerHTML = `<strong>${escapeHtml(d.name)}</strong><br><small>${escapeHtml(d.address)}</small>`;
+                        item.addEventListener('click', () => selectDevice(d.name, d.address));
+                        list.appendChild(item);
+                    });
+                } else {
+                    list.innerHTML = '<p style="padding:8px;color:rgba(255,255,255,0.5)">未发现设备</p>';
+                }
+            } catch (e) {
+                list.innerHTML = '<p style="padding:8px;color:rgba(255,69,58,0.8)">扫描失败</p>';
+            }
+        }
+
+        async function selectDevice(name, address) {
+            try {
+                const res = await fetch(`${API_BASE}/devices/set`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, address })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentDevice = { name, address };
+                    document.getElementById('device-name').textContent = name;
+                    document.getElementById('device-list').style.display = 'none';
+                }
+            } catch (e) {
+                alert('设置设备失败: ' + e.message);
+            }
+        }
+
+        async function connect() {
+            if (!currentDevice) {
+                alert('请先扫描并选择设备');
+                return;
+            }
+            const btnConnect = document.getElementById('btn-connect');
+            btnConnect.textContent = '连接中...';
+            btnConnect.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE}/connect`, { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    updateStatus(true);
+                    loadPlayingInfo();
+                } else {
+                    alert('连接失败: ' + data.message);
+                }
+            } catch (e) {
+                alert('连接失败: ' + e.message);
+            } finally {
+                btnConnect.textContent = '连接';
+                btnConnect.disabled = false;
+            }
+        }
+
+        async function disconnect() {
+            try {
+                await fetch(`${API_BASE}/disconnect`, { method: 'POST' });
+                updateStatus(false);
+                document.getElementById('playing-section').style.display = 'none';
+            } catch (e) {
+                console.error('断开失败:', e);
+            }
+        }
+
+        // ========== 游戏模式 ==========
+        let gameMode = false;
+        let gameIntervals = { up: null, down: null, left: null, right: null };
+        let activeKeys = new Set();
+
+        // 发送滑动事件（模拟触控板，用于贪吃蛇等游戏）
+        async function sendSwipe(direction) {
+            if (!isConnected) return;
+            try {
+                await fetch(`${API_BASE}/control/swipe`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ direction, distance: 80 })
+                });
+            } catch (e) {
+                console.error('滑动失败:', e);
+            }
+        }
+
+        // 按下方向键 - 发送滑动事件
+        function dpadDown(direction) {
+            // 避免重复启动
+            if (activeKeys.has(direction)) return;
+            activeKeys.add(direction);
+
+            // 发送滑动事件
+            sendSwipe(direction);
+
+            // 持续发送滑动（模拟按住滑动）
+            gameIntervals[direction] = setInterval(() => {
+                if (activeKeys.has(direction)) {
+                    sendSwipe(direction);
+                }
+            }, 80);
+        }
+
+        // 释放方向键
+        function dpadUp(direction) {
+            activeKeys.delete(direction);
+            if (gameIntervals[direction]) {
+                clearInterval(gameIntervals[direction]);
+                gameIntervals[direction] = null;
+            }
+        }
+
+        // 方向键的鼠标/触摸事件
+        document.addEventListener('DOMContentLoaded', () => {
+            const directions = ['up', 'down', 'left', 'right'];
+            directions.forEach(dir => {
+                const btn = document.getElementById('key-' + dir);
+                if (btn) {
+                    btn.addEventListener('mousedown', (e) => { e.preventDefault(); dpadDown(dir); });
+                    btn.addEventListener('mouseup', () => dpadUp(dir));
+                    btn.addEventListener('mouseleave', () => dpadUp(dir));
+                    btn.addEventListener('touchstart', (e) => { e.preventDefault(); dpadDown(dir); });
+                    btn.addEventListener('touchend', (e) => { e.preventDefault(); dpadUp(dir); });
+                }
+            });
+
+            // 触控板 - Pointer Lock 模式：点击锁定鼠标，Esc 解锁
+            const touchpad = document.getElementById('touchpad');
+            if (touchpad) {
+                let lastSwipeTime = 0;
+                const SWIPE_DELAY = 50;
+                let pointerLockSupported = !!touchpad.requestPointerLock;
+
+                // 虚拟光标
+                const cursor = document.getElementById('touchpad-cursor');
+                let cursorX = 0, cursorY = 0;
+
+                // 赛车模式：触控板坐标（0-1000）
+                let racingX = 500, racingY = 500;
+                let lastTouchTime = 0;
+                const TOUCH_INTERVAL = 30; // 30ms 发一次 hold
+
+                // 点击触控板区域 → 锁定/解锁指针
+                touchpad.addEventListener('click', () => {
+                    if (!pointerLockSupported) return;
+                    if (document.pointerLockElement === touchpad) {
+                        document.exitPointerLock();
+                    } else {
+                        const rect = touchpad.getBoundingClientRect();
+                        cursorX = rect.width / 2;
+                        cursorY = rect.height / 2;
+                        cursor.style.left = cursorX + 'px';
+                        cursor.style.top = cursorY + 'px';
+                        racingX = 500;
+                        racingY = 500;
+                        touchpad.requestPointerLock().catch(() => {});
+                    }
+                });
+
+                // 锁定/解锁时更新样式和提示
+                document.addEventListener('pointerlockchange', () => {
+                    const hint = touchpad.querySelector('.touchpad-hint');
+                    if (document.pointerLockElement === touchpad) {
+                        touchpad.classList.add('pointer-locked');
+                        cursor.classList.add('visible');
+                        if (racingMode) {
+                            hint.textContent = '赛车模式 · 左右转向 · W氮气 S刹车 · Esc退出';
+                            sendTouch(500, 500, 'press');
+                            racingTouchActive = true;
+                        } else {
+                            hint.textContent = '已锁定 · 按 Esc 或点击解锁';
+                        }
+                    } else {
+                        touchpad.classList.remove('pointer-locked');
+                        cursor.classList.remove('visible');
+                        hint.textContent = '点击锁定鼠标';
+                        if (racingTouchActive) {
+                            sendTouch(500, 500, 'release');
+                            racingTouchActive = false;
+                        }
+                    }
+                });
+
+                // Pointer Lock 失败时提示
+                document.addEventListener('pointerlockerror', () => {
+                    pointerLockSupported = false;
+                    touchpad.querySelector('.touchpad-hint').textContent = '浏览器不支持指针锁定，使用触摸滑动';
+                });
+
+                // 锁定状态下的鼠标移动
+                document.addEventListener('mousemove', (e) => {
+                    if (document.pointerLockElement !== touchpad) return;
+                    const rect = touchpad.getBoundingClientRect();
+                    cursorX = Math.max(0, Math.min(rect.width, cursorX + e.movementX));
+                    cursorY = Math.max(0, Math.min(rect.height, cursorY + e.movementY));
+                    cursor.style.left = cursorX + 'px';
+                    cursor.style.top = cursorY + 'px';
+
+                    if (racingMode && racingTouchActive) {
+                        // 赛车模式：映射光标位置到 0-1000 触控板坐标
+                        racingX = Math.round((cursorX / rect.width) * 1000);
+                        racingY = Math.round((cursorY / rect.height) * 1000);
+                        racingX = Math.max(0, Math.min(1000, racingX));
+                        racingY = Math.max(0, Math.min(1000, racingY));
+                        const now = Date.now();
+                        if (now - lastTouchTime >= TOUCH_INTERVAL) {
+                            lastTouchTime = now;
+                            sendTouch(racingX, racingY, 'hold');
+                        }
+                    } else {
+                        // 普通模式：发送 swipe
+                        handleSwipe(e.movementX, e.movementY);
+                    }
+                });
+
+                // 赛车模式键盘：W=氮气(上滑) S=刹车(下滑)
+                document.addEventListener('keydown', (e) => {
+                    if (!racingMode || !racingTouchActive) return;
+                    if (document.pointerLockElement !== touchpad) return;
+                    if (e.key === 'w' || e.key === 'W') {
+                        e.preventDefault();
+                        sendSwipe('up');
+                    } else if (e.key === 's' || e.key === 'S') {
+                        e.preventDefault();
+                        sendSwipe('down');
+                    }
+                });
+
+                // 触摸事件 - 移动端仍用触摸滑动
+                let touchStartX = 0, touchStartY = 0;
+                touchpad.addEventListener('touchstart', (e) => {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                });
+
+                touchpad.addEventListener('touchmove', (e) => {
+                    const dx = e.touches[0].clientX - touchStartX;
+                    const dy = e.touches[0].clientY - touchStartY;
+                    handleSwipe(dx, dy);
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                });
+
+                function handleSwipe(dx, dy) {
+                    const now = Date.now();
+                    if (now - lastSwipeTime < SWIPE_DELAY) return;
+                    lastSwipeTime = now;
+
+                    const minSwipe = 10;
+                    if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
+
+                    let direction;
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        direction = dx > 0 ? 'right' : 'left';
+                    } else {
+                        direction = dy > 0 ? 'down' : 'up';
+                    }
+
+                    sendSwipe(direction);
+                }
+            }
+        });
+
+        function toggleGameMode() {
+            gameMode = !gameMode;
+            // 更新按钮样式
+            const gameBtn = document.getElementById('key-game');
+            if (gameBtn) {
+                if (gameMode) {
+                    gameBtn.classList.add('game-active');
+                } else {
+                    gameBtn.classList.remove('game-active');
+                }
+            }
+            // 停止所有正在进行的游戏按键
+            if (!gameMode) {
+                stopAllGameKeys();
+            }
+        }
+
+        function stopAllGameKeys() {
+            for (const key of ['up', 'down', 'left', 'right']) {
+                if (gameIntervals[key]) {
+                    clearInterval(gameIntervals[key]);
+                    gameIntervals[key] = null;
+                }
+            }
+            activeKeys.clear();
+        }
+
+        async function sendCommand(command) {
+            // 处理特殊命令
+            if (command === 'toggle_game_mode') {
+                toggleGameMode();
+                return;
+            }
+
+            if (!isConnected) {
+                alert('请先连接设备');
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/control/${command}`, { method: 'POST' });
+                const data = await res.json();
+                if (!data.success) console.error('命令失败:', data.error);
+                if (['play', 'pause', 'next', 'previous'].includes(command)) {
+                    setTimeout(loadPlayingInfo, 500);
+                }
+            } catch (e) {
+                console.error('发送命令失败:', e);
+            }
+        }
+
+        // 键盘快捷键 + 按钮高亮反馈
+        const keyMap = {
+            'ArrowUp': { cmd: 'up', el: 'key-up' },
+            'ArrowDown': { cmd: 'down', el: 'key-down' },
+            'ArrowLeft': { cmd: 'left', el: 'key-left' },
+            'ArrowRight': { cmd: 'right', el: 'key-right' },
+            'Enter': { cmd: 'select', el: 'key-select' },
+            'Escape': { cmd: 'back', el: 'key-back' },
+            'Backspace': { cmd: 'back', el: 'key-back' },
+            'Delete': { cmd: 'back', el: 'key-back' },
+            ' ': { cmd: 'play_pause', el: null },
+            'm': { cmd: 'menu', el: 'key-menu' },
+            'h': { cmd: 'home', el: 'key-home' },
+            'H': { cmd: 'control_center', el: 'key-control-center', ctrl: true },
+            'g': { cmd: 'toggle_game_mode', el: null },
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (!isConnected) return;
+            // 支持 Ctrl+H 打开控制中心
+            const key = e.ctrlKey && e.key.toLowerCase() === 'h' ? 'H' : e.key;
+            const mapping = keyMap[key];
+            if (mapping) {
+                if (mapping.ctrl && !e.ctrlKey) return;  // 需要 Ctrl 修饰键
+                e.preventDefault();
+                sendCommand(mapping.cmd);
+                if (mapping.el) {
+                    const btn = document.getElementById(mapping.el);
+                    if (btn) {
+                        btn.classList.add('key-active');
+                        setTimeout(() => btn.classList.remove('key-active'), 150);
+                    }
+                }
+            }
+        });
+
+        // 触屏手势（仅在非拖拽区域生效）
+        let touchStartX = 0, touchStartY = 0, touchOnDraggable = false;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchOnDraggable = !!e.target.closest('.shortcuts-bar, .panel-title, .touchpad-drag-handle');
+        });
+        document.addEventListener('touchend', (e) => {
+            if (!isConnected || touchOnDraggable) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            const minSwipe = 50;
+            if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
+            if (Math.abs(dx) > Math.abs(dy)) {
+                sendCommand(dx > 0 ? 'right' : 'left');
+            } else {
+                sendCommand(dy > 0 ? 'down' : 'up');
+            }
+        });
+
+        async function loadPlayingInfo() {
+            try {
+                const res = await fetch(`${API_BASE}/playing`);
+                const data = await res.json();
+                const section = document.getElementById('playing-section');
+                if (data.success && data.playing) {
+                    const p = data.playing;
+                    document.getElementById('playing-app').textContent = p.app || '';
+                    document.getElementById('playing-title').textContent = p.title || '';
+                    document.getElementById('playing-artist').textContent = p.artist || '';
+                    section.style.display = 'flex';
+                } else {
+                    section.style.display = 'none';
+                }
+            } catch (e) {
+                console.error('加载播放信息失败:', e);
+            }
+        }
+
+        // ========== 键盘输入 ==========
+        let keyboardPolling = null;
+        let keyboardVisible = false;
+
+        function startKeyboardPolling() {
+            if (keyboardPolling) return;
+            keyboardPolling = setInterval(checkKeyboardFocus, 1000);
+        }
+
+        function stopKeyboardPolling() {
+            if (keyboardPolling) {
+                clearInterval(keyboardPolling);
+                keyboardPolling = null;
+            }
+            hideKeyboardPanel();
+        }
+
+        async function checkKeyboardFocus() {
+            if (!isConnected) return;
+            try {
+                const res = await fetch(`${API_BASE}/keyboard/status`);
+                const data = await res.json();
+                if (data.success && data.focused) {
+                    showKeyboardPanel();
+                } else {
+                    hideKeyboardPanel();
+                }
+            } catch (e) {
+                // 静默失败
+            }
+        }
+
+        function showKeyboardPanel() {
+            if (keyboardVisible) return;
+            keyboardVisible = true;
+            const panel = document.getElementById('keyboard-panel');
+            panel.style.display = 'block';
+            setTimeout(() => document.getElementById('keyboard-input').focus(), 100);
+            loadKeyboardText();
+        }
+
+        function hideKeyboardPanel() {
+            if (!keyboardVisible) return;
+            keyboardVisible = false;
+            document.getElementById('keyboard-panel').style.display = 'none';
+            document.getElementById('keyboard-input').value = '';
+        }
+
+        function toggleKeyboardPanel() {
+            if (keyboardVisible) {
+                hideKeyboardPanel();
+            } else {
+                showKeyboardPanel();
+            }
+        }
+
+        async function loadKeyboardText() {
+            try {
+                const res = await fetch(`${API_BASE}/keyboard/text`);
+                const data = await res.json();
+                if (data.success && data.text) {
+                    document.getElementById('keyboard-input').value = data.text;
+                }
+            } catch (e) {
+                // 静默
+            }
+        }
+
+        async function keyboardSend() {
+            const input = document.getElementById('keyboard-input');
+            const text = input.value;
+            try {
+                const res = await fetch(`${API_BASE}/keyboard/text`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'set', text })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    console.error('发送文本失败:', data.error);
+                }
+            } catch (e) {
+                console.error('发送文本失败:', e);
+            }
+        }
+
+        async function keyboardClear() {
+            try {
+                await fetch(`${API_BASE}/keyboard/text`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'clear' })
+                });
+                document.getElementById('keyboard-input').value = '';
+            } catch (e) {
+                console.error('清除文本失败:', e);
+            }
+        }
+
+        // 键盘输入框回车发送
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('keyboard-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    keyboardSend();
+                }
+                // 键盘面板内不触发全局快捷键
+                e.stopPropagation();
+            });
+        });
+
+        // ========== 拖拽系统 ==========
+        (function initDrag() {
+            // --- 快捷键栏拖拽（默认在文档流中，拖拽时切换为 fixed） ---
+            const shortcutsBar = document.getElementById('shortcuts-bar');
+            let sbDragging = false, sbStartX, sbStartY, sbOrigX, sbOrigY;
+
+            shortcutsBar.addEventListener('mousedown', sbOnStart);
+            shortcutsBar.addEventListener('touchstart', sbOnStart, { passive: false });
+
+            function sbOnStart(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                sbDragging = true;
+                const pos = getPointer(e);
+                const rect = shortcutsBar.getBoundingClientRect();
+
+                // 首次拖拽：从文档流切换到 fixed
+                if (!shortcutsBar.classList.contains('free-dragged')) {
+                    shortcutsBar.classList.add('free-dragged');
+                    shortcutsBar.style.left = rect.left + 'px';
+                    shortcutsBar.style.top = rect.top + 'px';
+                    shortcutsBar.style.width = rect.width + 'px';
+                }
+
+                sbOrigX = rect.left;
+                sbOrigY = rect.top;
+                sbStartX = pos.x;
+                sbStartY = pos.y;
+                shortcutsBar.classList.add('dragging');
+
+                document.addEventListener('mousemove', sbOnMove);
+                document.addEventListener('mouseup', sbOnEnd);
+                document.addEventListener('touchmove', sbOnMove, { passive: false });
+                document.addEventListener('touchend', sbOnEnd);
+            }
+
+            function sbOnMove(e) {
+                if (!sbDragging) return;
+                e.preventDefault();
+                const pos = getPointer(e);
+                shortcutsBar.style.left = (sbOrigX + pos.x - sbStartX) + 'px';
+                shortcutsBar.style.top = (sbOrigY + pos.y - sbStartY) + 'px';
+            }
+
+            function sbOnEnd() {
+                sbDragging = false;
+                shortcutsBar.classList.remove('dragging');
+                document.removeEventListener('mousemove', sbOnMove);
+                document.removeEventListener('mouseup', sbOnEnd);
+                document.removeEventListener('touchmove', sbOnMove);
+                document.removeEventListener('touchend', sbOnEnd);
+            }
+
+            // 双击快捷键栏 -> 回到文档流（跟随面板）
+            shortcutsBar.addEventListener('dblclick', () => {
+                shortcutsBar.classList.remove('free-dragged');
+                shortcutsBar.style.left = '';
+                shortcutsBar.style.top = '';
+                shortcutsBar.style.width = '';
+            });
+
+            // --- 面板拖拽（通过标题栏，排除触控板面板） ---
+            document.querySelectorAll('.panel:not(.panel-touchpad)').forEach(panel => {
+                const title = panel.querySelector('.panel-title');
+                if (!title) return;
+
+                let isDragging = false, startX, startY, origX, origY;
+
+                title.addEventListener('mousedown', onStart);
+                title.addEventListener('touchstart', onStart, { passive: false });
+
+                function onStart(e) {
+                    if (e.target !== title) return;
+                    e.preventDefault();
+                    isDragging = true;
+                    const pos = getPointer(e);
+                    const rect = panel.getBoundingClientRect();
+
+                    if (!panel.classList.contains('free-position')) {
+                        panel.classList.add('free-position');
+                        panel.style.left = rect.left + 'px';
+                        panel.style.top = rect.top + 'px';
+                        panel.style.width = rect.width + 'px';
+                        panel.style.height = rect.height + 'px';
+                    }
+
+                    origX = rect.left;
+                    origY = rect.top;
+                    startX = pos.x;
+                    startY = pos.y;
+                    panel.classList.add('dragging');
+
+                    document.addEventListener('mousemove', onMove);
+                    document.addEventListener('mouseup', onEnd);
+                    document.addEventListener('touchmove', onMove, { passive: false });
+                    document.addEventListener('touchend', onEnd);
+                }
+
+                function onMove(e) {
+                    if (!isDragging) return;
+                    e.preventDefault();
+                    const pos = getPointer(e);
+                    panel.style.left = (origX + pos.x - startX) + 'px';
+                    panel.style.top = (origY + pos.y - startY) + 'px';
+                }
+
+                function onEnd() {
+                    isDragging = false;
+                    panel.classList.remove('dragging');
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onEnd);
+                    document.removeEventListener('touchmove', onMove);
+                    document.removeEventListener('touchend', onEnd);
+                }
+
+                // 双击标题栏 -> 回到 flex 流
+                title.addEventListener('dblclick', () => {
+                    if (panel.classList.contains('free-position')) {
+                        panel.classList.remove('free-position');
+                        panel.style.left = '';
+                        panel.style.top = '';
+                        panel.style.width = '';
+                        panel.style.height = '';
+                    }
+                });
+            });
+
+            function getPointer(e) {
+                if (e.touches) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                return { x: e.clientX, y: e.clientY };
+            }
+
+            // --- 触控板底部拖拽调整高度 ---
+            const resizeBar = document.getElementById('touchpad-resize-bar');
+            const touchpadPanel = document.getElementById('panel-touchpad');
+            if (resizeBar && touchpadPanel) {
+                let resizing = false, startY, origH;
+
+                resizeBar.addEventListener('mousedown', onResizeStart);
+                resizeBar.addEventListener('touchstart', onResizeStart, { passive: false });
+
+                function onResizeStart(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    resizing = true;
+                    startY = getPointer(e).y;
+                    origH = touchpadPanel.offsetHeight;
+                    document.body.style.cursor = 'ns-resize';
+                    document.addEventListener('mousemove', onResizeMove);
+                    document.addEventListener('mouseup', onResizeEnd);
+                    document.addEventListener('touchmove', onResizeMove, { passive: false });
+                    document.addEventListener('touchend', onResizeEnd);
+                }
+
+                function onResizeMove(e) {
+                    if (!resizing) return;
+                    e.preventDefault();
+                    const dy = getPointer(e).y - startY;
+                    const newH = Math.max(100, Math.min(window.innerHeight * 0.8, origH + dy));
+                    touchpadPanel.style.height = newH + 'px';
+                }
+
+                function onResizeEnd() {
+                    resizing = false;
+                    document.body.style.cursor = '';
+                    document.removeEventListener('mousemove', onResizeMove);
+                    document.removeEventListener('mouseup', onResizeEnd);
+                    document.removeEventListener('touchmove', onResizeMove);
+                    document.removeEventListener('touchend', onResizeEnd);
+                }
+            }
+        })();
+        </script>
+</body>
+</html>
