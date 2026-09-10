@@ -12,6 +12,9 @@ class AppSmokeTest(unittest.TestCase):
     def test_index_is_available(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
+        body = response.get_data(as_text=True)
+        self.assertIn('Apple TV Controller', body)
+        self.assertNotIn('Apple TV 控制器', body)
 
     def test_status_does_not_expose_credentials(self):
         response = self.client.get('/api/status')

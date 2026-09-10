@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apple TV 控制器</title>
+    <title>Apple TV Controller</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png?v=3">
     <link rel="shortcut icon" href="/static/favicon-32.png?v=3">
     <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3">
@@ -18,24 +18,24 @@
                 <div class="brand">
                     <img class="brand-logo" src="/static/logo.svg" alt="Apple TV Controller Logo">
                     <div class="brand-text">
-                        <h1>Apple TV 控制器</h1>
+                        <h1>Apple TV Controller</h1>
                         <p>Control Center</p>
                     </div>
                 </div>
                 <div class="device-label">
-                    <span id="device-name">未设置</span>
-                    <button class="btn-sm btn-scan" onclick="scanDevices()">扫描</button>
+                    <span id="device-name">Not set</span>
+                    <button class="btn-sm btn-scan" onclick="scanDevices()">Scan</button>
                 </div>
             </div>
             <div class="top-bar-right">
-                <button class="btn-sm btn-theme" id="btn-theme" onclick="toggleTheme()">浅色</button>
+                <button class="btn-sm btn-theme" id="btn-theme" onclick="toggleTheme()">Light</button>
                 <div class="status" id="status">
                     <span class="dot" id="status-dot"></span>
-                    <span id="status-text">未连接</span>
+                    <span id="status-text">Disconnected</span>
                 </div>
-                <button class="btn-sm btn-connect" id="btn-connect" onclick="connect()">连接</button>
-                <button class="btn-sm btn-disconnect" id="btn-disconnect" onclick="disconnect()" style="display: none;">断开</button>
-                <button class="btn-sm btn-keyboard" id="btn-keyboard" onclick="toggleKeyboardPanel()" style="display: none;" title="键盘输入">⌨</button>
+                <button class="btn-sm btn-connect" id="btn-connect" onclick="connect()">Connect</button>
+                <button class="btn-sm btn-disconnect" id="btn-disconnect" onclick="disconnect()" style="display: none;">Disconnect</button>
+                <button class="btn-sm btn-keyboard" id="btn-keyboard" onclick="toggleKeyboardPanel()" style="display: none;" title="Keyboard">⌨</button>
             </div>
         </div>
 
@@ -46,7 +46,7 @@
         <div class="main-controls">
             <!-- 左栏：播放 + 音量 -->
             <div class="panel panel-left">
-                <div class="panel-title">播放</div>
+                <div class="panel-title">Playback</div>
                 <div class="playback-group">
                     <div class="control-row">
                         <button class="control-btn" onclick="sendCommand('previous')">⏮</button>
@@ -62,11 +62,11 @@
 
                 <div class="panel-divider" style="margin: 10px 0;"></div>
 
-                <div class="panel-title">音量</div>
+                <div class="panel-title">Volume</div>
                 <div class="volume-group">
                     <div class="control-row">
                         <button class="control-btn" onclick="sendCommand('volume_up')">+</button>
-                        <button class="control-btn" onclick="sendCommand('mute')">静音</button>
+                        <button class="control-btn" onclick="sendCommand('mute')">Mute</button>
                         <button class="control-btn" onclick="sendCommand('volume_down')">-</button>
                     </div>
                 </div>
@@ -74,7 +74,7 @@
 
             <!-- 右栏：导航 -->
             <div class="panel panel-right">
-                <div class="panel-title">导航</div>
+                <div class="panel-title">Navigate</div>
                 <div class="nav-section">
                     <div class="d-pad-row">
                         <button class="d-btn" id="key-up" onclick="sendCommand('up')">▲</button>
@@ -89,37 +89,37 @@
                     </div>
                 </div>
                 <div class="nav-actions">
-                    <button class="nav-action-btn" id="key-menu" onclick="sendCommand('menu')">菜单</button>
-                    <button class="nav-action-btn" id="key-home" onclick="sendCommand('home')">主屏</button>
-                    <button class="nav-action-btn" id="key-home-hold" onclick="sendCommand('home_hold')" title="长按主屏">长按主屏</button>
-                    <button class="nav-action-btn" id="key-control-center" onclick="sendCommand('control_center')" title="控制中心">控制中心</button>
-                    <button class="nav-action-btn" id="key-game" onclick="sendCommand('toggle_game_mode')" title="游戏模式 (G)">🎮</button>
-                    <button class="nav-action-btn" id="key-back" onclick="sendCommand('back')">返回</button>
+                    <button class="nav-action-btn" id="key-menu" onclick="sendCommand('menu')">Menu</button>
+                    <button class="nav-action-btn" id="key-home" onclick="sendCommand('home')">Home</button>
+                    <button class="nav-action-btn" id="key-home-hold" onclick="sendCommand('home_hold')" title="Hold Home">Hold Home</button>
+                    <button class="nav-action-btn" id="key-control-center" onclick="sendCommand('control_center')" title="Control Center">Control Center</button>
+                    <button class="nav-action-btn" id="key-game" onclick="sendCommand('toggle_game_mode')" title="Game mode (G)">🎮</button>
+                    <button class="nav-action-btn" id="key-back" onclick="sendCommand('back')">Back</button>
                 </div>
             </div>
         </div>
 
         <!-- 快捷键说明 -->
         <div class="shortcuts-bar" id="shortcuts-bar">
-            <span><kbd>↑↓←→</kbd> 导航</span>
-            <span><kbd>Enter</kbd> 确认</span>
-            <span><kbd>Esc</kbd> 返回</span>
-            <span><kbd>Space</kbd> 播放/暂停</span>
-            <span><kbd>M</kbd> 菜单</span>
-            <span><kbd>H</kbd> 主屏</span>
-            <span><kbd>Ctrl+H</kbd> 控制中心</span>
-            <span><kbd>G</kbd> 游戏模式</span>
+            <span><kbd>↑↓←→</kbd> Navigate</span>
+            <span><kbd>Enter</kbd> Select</span>
+            <span><kbd>Esc</kbd> Back</span>
+            <span><kbd>Space</kbd> Play/Pause</span>
+            <span><kbd>M</kbd> Menu</span>
+            <span><kbd>H</kbd> Home</span>
+            <span><kbd>Ctrl+H</kbd> Control Center</span>
+            <span><kbd>G</kbd> Game mode</span>
         </div>
 
         <!-- 触控板面板 - 在文档流中，跟随上面的面板 -->
         <div class="panel panel-touchpad" id="panel-touchpad">
             <div class="touchpad-header">
-                <span class="touchpad-drag-handle">触控板</span>
-                <button class="touchpad-mode-btn" id="btn-racing-mode" onclick="toggleRacingMode()">赛车模式</button>
+                <span class="touchpad-drag-handle">Trackpad</span>
+                <button class="touchpad-mode-btn" id="btn-racing-mode" onclick="toggleRacingMode()">Racing mode</button>
             </div>
             <div class="touchpad-area" id="touchpad">
                 <div class="touchpad-cursor" id="touchpad-cursor"></div>
-                <div class="touchpad-hint">点击锁定鼠标</div>
+                <div class="touchpad-hint">Click to lock pointer</div>
             </div>
             <div class="touchpad-resize-bar" id="touchpad-resize-bar"></div>
         </div>
@@ -128,13 +128,13 @@
         <div class="keyboard-panel" id="keyboard-panel" style="display: none;">
             <div class="keyboard-header">
                 <span class="keyboard-icon">⌨</span>
-                <span>Apple TV 键盘输入</span>
+                <span>Apple TV keyboard</span>
                 <button class="btn-sm btn-keyboard-close" onclick="hideKeyboardPanel()">✕</button>
             </div>
             <div class="keyboard-input-row">
-                <input type="text" id="keyboard-input" class="keyboard-input" placeholder="输入文本后按回车发送..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-                <button class="btn-sm btn-keyboard-send" onclick="keyboardSend()">发送</button>
-                <button class="btn-sm btn-keyboard-clear" onclick="keyboardClear()">清除</button>
+                <input type="text" id="keyboard-input" class="keyboard-input" placeholder="Type text and press Enter to send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                <button class="btn-sm btn-keyboard-send" onclick="keyboardSend()">Send</button>
+                <button class="btn-sm btn-keyboard-clear" onclick="keyboardClear()">Clear</button>
             </div>
         </div>
 
@@ -153,9 +153,9 @@
         const THEME_KEY = 'atv_theme';
         const THEMES = ['dark', 'light', 'apple'];
         const THEME_LABEL = {
-            dark: '深色',
-            light: '浅色',
-            apple: '苹果',
+            dark: 'Dark',
+            light: 'Light',
+            apple: 'Apple',
         };
         let isConnected = false;
         let currentDevice = null;
@@ -225,7 +225,7 @@
             if (!btn) return;
             const next = getNextTheme(theme);
             btn.textContent = THEME_LABEL[next];
-            btn.title = `切换到${THEME_LABEL[next]}主题`;
+            btn.title = `Switch to ${THEME_LABEL[next]} theme`;
         }
 
         function getNextTheme(theme) {
@@ -284,14 +284,14 @@
 
             if (connected) {
                 dot.className = 'dot dot-green';
-                text.textContent = '已连接';
+                text.textContent = 'Connected';
                 btnConnect.style.display = 'none';
                 btnDisconnect.style.display = 'inline-block';
                 document.getElementById('btn-keyboard').style.display = 'inline-block';
                 startKeyboardPolling();
             } else {
                 dot.className = 'dot dot-red';
-                text.textContent = '未连接';
+                text.textContent = 'Disconnected';
                 btnConnect.style.display = 'inline-block';
                 btnDisconnect.style.display = 'none';
                 document.getElementById('btn-keyboard').style.display = 'none';
@@ -301,7 +301,7 @@
 
         async function scanDevices() {
             const list = document.getElementById('device-list');
-            list.innerHTML = '<p style="padding:8px;color:rgba(255,255,255,0.5)">扫描中...</p>';
+            list.innerHTML = '<p style="padding:8px;color:rgba(255,255,255,0.5)">Scanning...</p>';
             list.style.display = 'block';
 
             try {
@@ -317,10 +317,10 @@
                         list.appendChild(item);
                     });
                 } else {
-                    list.innerHTML = '<p style="padding:8px;color:rgba(255,255,255,0.5)">未发现设备</p>';
+                    list.innerHTML = '<p style="padding:8px;color:rgba(255,255,255,0.5)">No devices found</p>';
                 }
             } catch (e) {
-                list.innerHTML = '<p style="padding:8px;color:rgba(255,69,58,0.8)">扫描失败</p>';
+                list.innerHTML = '<p style="padding:8px;color:rgba(255,69,58,0.8)">Scan failed</p>';
             }
         }
 
@@ -338,17 +338,17 @@
                     document.getElementById('device-list').style.display = 'none';
                 }
             } catch (e) {
-                alert('设置设备失败: ' + e.message);
+                alert('Failed to set device: ' + e.message);
             }
         }
 
         async function connect() {
             if (!currentDevice) {
-                alert('请先扫描并选择设备');
+                alert('Scan and select a device first');
                 return;
             }
             const btnConnect = document.getElementById('btn-connect');
-            btnConnect.textContent = '连接中...';
+            btnConnect.textContent = 'Connecting...';
             btnConnect.disabled = true;
             try {
                 const res = await fetch(`${API_BASE}/connect`, { method: 'POST' });
@@ -357,12 +357,12 @@
                     updateStatus(true);
                     loadPlayingInfo();
                 } else {
-                    alert('连接失败: ' + data.message);
+                    alert('Connection failed: ' + data.message);
                 }
             } catch (e) {
-                alert('连接失败: ' + e.message);
+                alert('Connection failed: ' + e.message);
             } finally {
-                btnConnect.textContent = '连接';
+                btnConnect.textContent = 'Connect';
                 btnConnect.disabled = false;
             }
         }
@@ -476,16 +476,16 @@
                         touchpad.classList.add('pointer-locked');
                         cursor.classList.add('visible');
                         if (racingMode) {
-                            hint.textContent = '赛车模式 · 左右转向 · W氮气 S刹车 · Esc退出';
+                            hint.textContent = 'Racing mode · steer left/right · W boost · S brake · Esc to exit';
                             sendTouch(500, 500, 'press');
                             racingTouchActive = true;
                         } else {
-                            hint.textContent = '已锁定 · 按 Esc 或点击解锁';
+                            hint.textContent = 'Locked · press Esc or click to unlock';
                         }
                     } else {
                         touchpad.classList.remove('pointer-locked');
                         cursor.classList.remove('visible');
-                        hint.textContent = '点击锁定鼠标';
+                        hint.textContent = 'Click to lock pointer';
                         if (racingTouchActive) {
                             sendTouch(500, 500, 'release');
                             racingTouchActive = false;
@@ -496,7 +496,7 @@
                 // Pointer Lock 失败时提示
                 document.addEventListener('pointerlockerror', () => {
                     pointerLockSupported = false;
-                    touchpad.querySelector('.touchpad-hint').textContent = '浏览器不支持指针锁定，使用触摸滑动';
+                    touchpad.querySelector('.touchpad-hint').textContent = 'Pointer lock not supported; use touch to swipe';
                 });
 
                 // 锁定状态下的鼠标移动
@@ -608,7 +608,7 @@
             }
 
             if (!isConnected) {
-                alert('请先连接设备');
+                alert('Connect a device first');
                 return;
             }
             try {

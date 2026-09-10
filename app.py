@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Apple TV Web 控制器
-简单的 Web 界面控制 Apple TV
+Apple TV Web Controller
+A local web UI for controlling Apple TV devices on the same LAN.
 """
 import asyncio
 import concurrent.futures
@@ -123,7 +123,7 @@ async def _connect():
     global atv_device, connected
 
     if not device_config.get('address'):
-        return False, "未设置设备"
+        return False, "No device selected"
 
     try:
         # 使用 hosts 参数定向扫描目标设备，更快更可靠
@@ -147,7 +147,7 @@ async def _connect():
                     break
 
         if not target:
-            return False, "未找到设备，请重新扫描"
+            return False, "Device not found. Scan again."
 
         # 加载已保存的凭据并设置到对应服务上
         if os.path.exists(CREDENTIALS_FILE):
@@ -168,7 +168,7 @@ async def _connect():
         atv_device = await connect(target, loop=_loop)
         connected = True
         logger.info(f"成功连接到 {target.name}")
-        return True, "连接成功"
+        return True, "Connected"
     except Exception as e:
         logger.error(f"连接失败: {e}")
         import traceback
@@ -215,7 +215,7 @@ def get_status():
 def _control_action(action_func):
     """执行控制动作的包装器"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
 
     try:
         async def do_action():
@@ -294,7 +294,7 @@ def volume_down():
 def mute():
     """静音 - 连续降低音量到最低"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
     try:
         async def do_mute():
             ctrl = atv_device.remote_control
@@ -373,7 +373,7 @@ def top_menu():
 def hid_key():
     """直接发送 HID 按键事件 (用于游戏控制)"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
 
     data = request.json
     key = data.get('key')  # up, down, left, right
@@ -389,7 +389,7 @@ def hid_key():
 
     keycode = KEYCODE_MAP.get(key)
     if not keycode:
-        return jsonify({'success': False, 'error': f'未知按键: {key}'})
+        return jsonify({'success': False, 'error': f'Unknown key: {key}'})
 
     try:
         async def do_hid():
@@ -416,7 +416,7 @@ def hid_key():
 def swipe():
     """发送滑动事件（模拟触控板，用于贪吃蛇等游戏）"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
 
     data = request.json
     direction = data.get('direction')  # up, down, left, right
@@ -433,7 +433,7 @@ def swipe():
 
     coords = SWIPE_MAP.get(direction)
     if not coords:
-        return jsonify({'success': False, 'error': f'未知方向: {direction}'})
+        return jsonify({'success': False, 'error': f'Unknown direction: {direction}'})
 
     try:
         async def do_swipe():
@@ -451,7 +451,7 @@ def swipe():
 def touch_action():
     """发送底层触控事件（Press/Hold/Release），用于赛车等需要持续触控的游戏"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
 
     data = request.json
     x = int(data.get('x', 500))
@@ -466,7 +466,7 @@ def touch_action():
 
     touch_mode = ACTION_MAP.get(action)
     if not touch_mode:
-        return jsonify({'success': False, 'error': f'未知动作: {action}'})
+        return jsonify({'success': False, 'error': f'Unknown action: {action}'})
 
     try:
         run_async(atv_device.touch.action(x, y, touch_mode))
@@ -487,7 +487,7 @@ def back():
 def get_playing():
     """获取当前播放信息"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
 
     try:
         playing: Playing = run_async(atv_device.metadata.playing())
@@ -514,7 +514,7 @@ def get_playing():
 def keyboard_status():
     """获取键盘焦点状态"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
 
     try:
         # 优先用 text_focus_state
@@ -540,7 +540,7 @@ def keyboard_status():
 def keyboard_get_text():
     """获取当前输入框文本"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
 
     try:
         text = run_async(atv_device.keyboard.text_get())
@@ -553,7 +553,7 @@ def keyboard_get_text():
 def keyboard_set_text():
     """设置输入框文本"""
     if not connected or not atv_device:
-        return jsonify({'success': False, 'error': '未连接'})
+        return jsonify({'success': False, 'error': 'Not connected'})
 
     data = request.json
     action = data.get('action', 'set')
@@ -567,7 +567,7 @@ def keyboard_set_text():
         elif action == 'clear':
             run_async(atv_device.keyboard.text_clear())
         else:
-            return jsonify({'success': False, 'error': f'未知操作: {action}'})
+            return jsonify({'success': False, 'error': f'Unknown action: {action}'})
         return jsonify({'success': True})
     except Exception as e:
         logger.error(f"键盘操作失败: {e}")
@@ -595,7 +595,7 @@ if __name__ == '__main__':
     # 启动服务器
     host = os.getenv('ATV_HOST', '127.0.0.1')
     port = int(os.getenv('ATV_PORT', '5678'))
-    logger.info(f"启动服务器: http://{host}:{port}")
+    logger.info(f"Starting server: http://{host}:{port}")
     if host not in {'127.0.0.1', 'localhost', '::1'}:
-        logger.warning("服务正在监听非本机地址，且没有内置身份认证。请仅在可信局域网中使用。")
+        logger.warning("Listening on a non-loopback address with no built-in auth. Use only on a trusted LAN.")
     app.run(host=host, port=port, debug=False, threaded=True)

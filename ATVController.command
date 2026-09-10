@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# 双击启动 Apple TV Web 控制器
-
-# 获取脚本所在目录
+# Double-click to start the Apple TV web controller.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 

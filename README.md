@@ -1,93 +1,95 @@
 # Apple TV Web Controller
 
-一个运行在 macOS 上的本地 Web 遥控器，通过 `pyatv` 发现并控制同一局域网内的 Apple TV。
+A local web remote for Apple TV on macOS, built on [pyatv](https://github.com/postlund/pyatv). It stays on your LAN. No cloud, no account.
 
-## 功能
+![Apple TV Web Controller](docs/screenshot.png)
 
-- 设备扫描、选择、连接和重连
-- 播放、暂停、停止、上/下一首与快进快退
-- 音量、静音、方向键、菜单、主屏幕和返回
-- 浏览器文本输入
-- 响应式 Web 界面
+## Features
 
-## 环境要求
+- Scan, select, connect, and reconnect to Apple TV devices
+- Play, pause, stop, skip, and seek
+- Volume, mute, D-pad, Menu, Home, and Back
+- Browser text input when the TV keyboard is focused
+- Responsive web UI, including phone and tablet browsers
+
+## Requirements
 
 - macOS 13+
 - Python 3.11+
-- Mac 与 Apple TV 位于同一局域网
+- Mac and Apple TV on the same local network
 
-## 快速开始
+## Quick start
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/yafeishi/apple-tv-controller.git
 cd apple-tv-controller
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
 ./run.sh
 ```
 
-打开 <http://localhost:5678>，点击“扫描设备”，选择 Apple TV 后连接。首次连接可能需要在电视上确认配对。
+Open <http://localhost:5678>, click **Scan**, select the Apple TV, then **Connect**. The first connection may ask you to confirm pairing on the TV.
 
-后台启动并写入用户日志目录：
+Run it in the background and write logs to the user log directory:
 
 ```bash
 ./start.sh
 tail -f ~/Library/Logs/apple-tv-controller/app.log
 ```
 
-也可以双击 `ATVController.command` 启动并打开浏览器。
+You can also double-click `ATVController.command` to start the server and open a browser.
 
-## 配置
+## Configuration
 
-| 环境变量 | 默认值 | 说明 |
+| Variable | Default | Meaning |
 | --- | --- | --- |
-| `ATV_HOST` | `127.0.0.1` | Web 服务监听地址 |
-| `ATV_PORT` | `5678` | Web 服务端口 |
-| `PYTHON_BIN` | `python3` 或本地 `venv` | 启动使用的 Python |
-| `ATV_LOG_FILE` | 用户日志目录 | `start.sh` 的日志位置 |
+| `ATV_HOST` | `127.0.0.1` | Address the web server binds to |
+| `ATV_PORT` | `5678` | Web server port |
+| `PYTHON_BIN` | `python3` or local `venv` | Python used to start the app |
+| `ATV_LOG_FILE` | user log directory | Log path used by `start.sh` |
 
-### 从手机或平板访问
+### Use from a phone or tablet
 
-服务默认只允许本机访问。如果确实需要在可信局域网内使用：
+The server only accepts local connections by default. On a trusted private network:
 
 ```bash
 ATV_HOST=0.0.0.0 ./start.sh
 ```
 
-然后访问 `http://<Mac 的局域网 IP>:5678`。本项目没有登录验证，不要在公共 Wi-Fi 上这样运行，也不要把端口映射到公网。
+Then open `http://<Mac LAN IP>:5678`. This project has no login. Do not do this on public Wi-Fi, and do not forward the port to the internet.
 
-## 登录后自动运行
+## Start at login
 
 ```bash
 ./install-launch-agent.sh
 ```
 
-安装脚本会按当前项目路径生成用户级 LaunchAgent。卸载：
+The install script generates a user LaunchAgent from the current project path. Uninstall:
 
 ```bash
 ./uninstall-launch-agent.sh
 ```
 
-## 本地数据
+## Local data
 
-- `~/.atv_config.json`：选择的设备
-- `~/.atv_credentials.json`：配对凭据（如已生成）
-- `~/Library/Logs/apple-tv-controller/`：运行日志
+- `~/.atv_config.json`: selected device
+- `~/.atv_credentials.json`: pairing credentials, if created
+- `~/Library/Logs/apple-tv-controller/`: runtime logs
 
-这些文件不属于仓库内容。配对凭据应按密码处理，不要提交或粘贴到 Issue。
+These files are not part of the repository. Treat pairing credentials as a password. Do not commit them or paste them into an issue.
 
-## 测试
+## Tests
 
 ```bash
 venv/bin/python -m unittest test_app.py
 ```
 
-该测试验证首页和状态接口，不需要连接真实 Apple TV。
+The tests cover the home page and status API. They do not need a real Apple TV.
 
-## 安全边界
+## Security
 
-服务默认仅监听本机、没有启用宽泛跨域访问，并会提示非本机监听风险。更多说明见 `SECURITY.md`。
+The server listens on localhost by default, does not enable broad CORS, and warns if it binds to a non-loopback address. See `SECURITY.md`.
 
-## 许可证
+## License
 
-MIT，详见 `LICENSE`。
+MIT. See `LICENSE`.
