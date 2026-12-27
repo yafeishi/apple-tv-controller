@@ -69,11 +69,12 @@ struct RemotePanel: View {
                     Button("Disconnect") {
                         Task { await model.disconnect() }
                     }
+                    .disabled(model.busy)
                 } else {
                     Button("Connect") {
                         Task { await model.connect() }
                     }
-                    .disabled(model.deviceAddress.isEmpty)
+                    .disabled(model.busy || model.deviceAddress.isEmpty)
                 }
                 Spacer()
                 if model.busy {

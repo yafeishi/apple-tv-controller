@@ -163,6 +163,7 @@ final class ControllerModel: ObservableObject {
     }
 
     private func run(_ label: String?, work: () async throws -> Void) async {
+        guard !busy else { return }
         busy = true
         if let label {
             statusText = label

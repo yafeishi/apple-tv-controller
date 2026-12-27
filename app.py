@@ -155,6 +155,9 @@ async def _connect():
     if not device_config.get('address'):
         return False, "No device selected"
 
+    if atv_device:
+        _disconnect()
+
     try:
         # 使用 hosts 参数定向扫描目标设备，更快更可靠
         target_addr = device_config['address']
