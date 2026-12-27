@@ -8,6 +8,7 @@ import concurrent.futures
 import json
 import logging
 import os
+import sys
 import threading
 from typing import Optional
 
@@ -17,15 +18,44 @@ from pyatv.const import Protocol, KeyboardFocusState, TouchAction
 from pyatv.interface import AppleTV, RemoteControl, Playing
 from pyatv.protocols.mrp import messages
 
-# 配置日志
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
-)
+
+def resource_root() -> str:
+    """Return the directory that holds templates and static files."""
+    override = os.getenv("ATV_RESOURCE_DIR")
+    if override:
+        return override
+    if getattr(sys, "frozen", False):
+        return getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def configure_logging() -> None:
+    """Log to stderr and, when requested, to a file."""
+    handlers: list[logging.Handler] = [logging.StreamHandler()]
+    log_file = os.getenv("ATV_LOG_FILE")
+    if log_file:
+        log_dir = os.path.dirname(os.path.abspath(log_file))
+        if log_dir:
+            os.makedirs(log_dir, exist_ok=True)
+        handlers.append(logging.FileHandler(log_file))
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s',
+        handlers=handlers,
+        force=True,
+    )
+
+
+RESOURCE_ROOT = resource_root()
+configure_logging()
 logger = logging.getLogger(__name__)
 
 # 应用配置
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder=os.path.join(RESOURCE_ROOT, "templates"),
+    static_folder=os.path.join(RESOURCE_ROOT, "static"),
+)
 
 # 配置文件路径
 CONFIG_FILE = os.path.expanduser("~/.atv_config.json")

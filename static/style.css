@@ -341,6 +341,11 @@ body[data-theme="apple"] .d-btn-select {
     margin-bottom: 2px;
 }
 
+.device-list-empty {
+    padding: 8px;
+    color: var(--text-muted);
+}
+
 .device-item {
     padding: 12px;
     border-radius: var(--radius-md);

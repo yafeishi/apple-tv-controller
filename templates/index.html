@@ -301,7 +301,7 @@
 
         async function scanDevices() {
             const list = document.getElementById('device-list');
-            list.innerHTML = '<p style="padding:8px;color:rgba(255,255,255,0.5)">Scanning...</p>';
+            list.innerHTML = '<p class="device-list-empty">Scanning...</p>';
             list.style.display = 'block';
 
             try {
@@ -317,7 +317,7 @@
                         list.appendChild(item);
                     });
                 } else {
-                    list.innerHTML = '<p style="padding:8px;color:rgba(255,255,255,0.5)">No devices found</p>';
+                    list.innerHTML = '<p class="device-list-empty">No devices found</p>';
                 }
             } catch (e) {
                 list.innerHTML = '<p style="padding:8px;color:rgba(255,69,58,0.8)">Scan failed</p>';

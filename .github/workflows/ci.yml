@@ -18,4 +18,31 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest test_app.py
-      - run: bash -n run.sh start.sh install-launch-agent.sh uninstall-launch-agent.sh ATVController.command
+      - run: bash -n run.sh start.sh install-launch-agent.sh uninstall-launch-agent.sh ATVController.command build-macos-app.sh
+
+  macos-app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: ./build-macos-app.sh
+      - run: |
+          APP="dist/Apple TV Controller.app"
+          test -x "$APP/Contents/MacOS/ATVController"
+          test -x "$APP/Contents/Resources/backend/atv-backend"
+          codesign --verify --deep "$APP"
+          ATV_PORT=5680 "$APP/Contents/Resources/backend/atv-backend" > /tmp/atv-backend.log 2>&1 &
+          pid=$!
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5680/api/status; then
+              kill "$pid"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/atv-backend.log
+          kill "$pid" || true
+          exit 1
