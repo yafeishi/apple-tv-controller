@@ -1,11 +1,12 @@
-# Apple TV Web Controller
+# Apple TV Controller
 
-A local web remote for Apple TV on macOS, built on [pyatv](https://github.com/postlund/pyatv). It stays on your LAN. No cloud, no account.
+A local Apple TV remote for macOS, built on [pyatv](https://github.com/postlund/pyatv). It stays on your LAN. No cloud, no account. The compiled app lives in the menu bar and also serves the original web remote.
 
 ![Apple TV Web Controller](docs/screenshot.png)
 
 ## Features
 
+- Menu bar app with scan, connect, playback, volume, and navigation controls
 - Scan, select, connect, and reconnect to Apple TV devices
 - Play, pause, stop, skip, and seek
 - Volume, mute, D-pad, Menu, Home, and Back
@@ -15,14 +16,32 @@ A local web remote for Apple TV on macOS, built on [pyatv](https://github.com/po
 ## Requirements
 
 - macOS 13+
-- Python 3.11+
 - Mac and Apple TV on the same local network
+- Xcode Command Line Tools and Python 3.11+ to build the menu bar app
+- Python 3.11+ to run from source
 
-## Quick start
+## Menu bar app
 
 ```bash
 git clone https://github.com/yafeishi/apple-tv-controller.git
 cd apple-tv-controller
+./build-macos-app.sh
+open "dist/Apple TV Controller.app"
+```
+
+The app stays in the menu bar and does not appear in the Dock. Click the TV icon to scan, connect, and control the Apple TV. Use **Open Web Remote** for the full browser UI, including keyboard input and the trackpad.
+
+The first scan may ask for Local Network access. Allow it so the app can discover devices on your LAN.
+
+To copy the app into Applications:
+
+```bash
+cp -R "dist/Apple TV Controller.app" /Applications/
+```
+
+## Run from source
+
+```bash
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
 ./run.sh
@@ -60,6 +79,10 @@ Then open `http://<Mac LAN IP>:5678`. This project has no login. Do not do this 
 
 ## Start at login
 
+In the menu bar app, enable **Launch at Login**.
+
+To start the source server at login instead:
+
 ```bash
 ./install-launch-agent.sh
 ```
@@ -82,6 +105,7 @@ These files are not part of the repository. Treat pairing credentials as a passw
 
 ```bash
 venv/bin/python -m unittest test_app.py
+./build-macos-app.sh
 ```
 
 The tests cover the home page and status API. They do not need a real Apple TV.

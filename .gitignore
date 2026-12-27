@@ -3,6 +3,9 @@
 .claude/settings.local.json
 venv/
 .venv/
+.venv-build/
+build/
+dist/
 __pycache__/
 *.py[cod]
 *.log
